@@ -604,7 +604,6 @@ class TrainingWorker(SingleAcceleratorWorker):
             dist.all_reduce(kl_div_sum, op=dist.ReduceOp.SUM)
             avg_kl_div = kl_div_sum / global_grad_tokens if global_grad_tokens > 0 else 0
             self.logger.info(f"Rollout {rollout_idx}: avg KL divergence: {avg_kl_div:.4f}")
-        loss_info = []
         for i in range(0, len(seq_ctx_list), iters_per_step):
             batches_seq_ctx = seq_ctx_list[i : i + iters_per_step]
             batches_loss_ctx_input = loss_ctx_input_list[i : i + iters_per_step]
@@ -640,9 +639,6 @@ class TrainingWorker(SingleAcceleratorWorker):
             )
             log_str = f"Rank{self.rank} Rollout {rollout_idx} Step {i}: " + log_str
             self.logger.info(log_str)
-            loss_info.append({"loss": loss_log["reduced_llm_loss"], "grad_nrom": log_info["grad_norm"]})
-
-        return {"diff_info": diff_info, "loss_info": loss_info, "entropy": avg_gen_entropy.item()}
 
         self._rollout_step += 1
         if self._sft_dataloader is not None and self._rollout_step % self._rollout_steps_per_sft == 0:
@@ -1036,12 +1032,6 @@ class TrainingWorker(SingleAcceleratorWorker):
         dist.barrier()
         DEVICE_MODULE.empty_cache()
         return
-
-    def save_dcp(self, ckpt_dir: str):
-        self._engine.save_dcp(ckpt_dir + "/model", optimizer_dir=ckpt_dir + "/optimizer")
-
-    def load_dcp(self, ckpt_dir: str):
-        self._engine.load_dcp(Path(ckpt_dir + "/model"), optimizer_dir=Path(ckpt_dir + "/optimizer"))
 
     # def update_weights1(self):
     #     """Update the model weights."""

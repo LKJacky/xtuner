@@ -11,8 +11,6 @@ from xtuner.v1.model.base import TransformerConfig
 from xtuner.v1.module.attention import MHAConfig
 
 from .dense import Dense
-from pydantic import computed_field
-from typing import Literal
 
 
 class Qwen3Dense(Dense):
