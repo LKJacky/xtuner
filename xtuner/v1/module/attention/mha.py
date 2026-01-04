@@ -452,4 +452,4 @@ class MultiHeadAttention(nn.Module):
     __call__ = nn.Module.__call__
 
     def extra_repr(self):
-        return "window_size={}".format(self.window_size)
+        return f"window_size={self.window_size}"
